@@ -1,0 +1,14 @@
+{
+  "upload_type": "software",
+  "title": "sme-dq-ml: experiment code for 'Customer Identity Fragmentation and Repair in Retail Churn Prediction'",
+  "description": "<p>Python code for a controlled experiment on how SME-motivated data-integration defects (fragmented customer keys, missing values, duplicates, format drift, small samples, stale data) affect the prediction of 90-day purchase inactivity on the Online Retail II dataset, and how much simple rule-based repairs recover. It contains the defect simulation and repairs, a repeated cross-validation design and a temporal hold-out design, the statistical analysis (corrected resampled t-test, customer-level paired bootstrap, equivalence tests), data diagnostics and all figures. The dataset is downloaded from the UCI Machine Learning Repository on the first run.</p>",
+  "creators": [
+    {"name": "Juhász, Laura", "affiliation": "University of Debrecen, Faculty of Informatics, Department of IT Systems and Networks"},
+    {"name": "Szilágyi, Szabolcs", "affiliation": "University of Debrecen, Faculty of Informatics, Department of IT Systems and Networks"}
+  ],
+  "license": "MIT",
+  "keywords": ["SME", "data quality", "data integration", "customer identity", "churn prediction", "AutoML", "data readiness"],
+  "related_identifiers": [
+    {"identifier": "10.24432/C5CG6D", "relation": "references", "resource_type": "dataset", "scheme": "doi"}
+  ]
+}

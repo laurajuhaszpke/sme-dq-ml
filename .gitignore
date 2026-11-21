@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+data/
+results/
+*.zip
+.ipynb_checkpoints/
+.venv/
+venv/
+catboost_info/
+flaml.log
+results_*/
+*.pkl
+*.xlsx
+.DS_Store
+.idea/

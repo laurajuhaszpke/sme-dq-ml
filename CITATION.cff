@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "sme-dq-ml: experiment code for 'Customer Identity Fragmentation and Repair in Retail Churn Prediction'"
+version: 2.0.1
+date-released: 2026-11-21
+license: MIT
+authors:
+  - family-names: Juhász
+    given-names: Laura
+    affiliation: "Department of IT Systems and Networks, Faculty of Informatics, University of Debrecen"
+  - family-names: Szilágyi
+    given-names: Szabolcs
+    affiliation: "Department of IT Systems and Networks, Faculty of Informatics, University of Debrecen"
+repository-code: "https://github.com/laurajuhaszpke/sme-dq-ml"
+keywords:
+  - SME
+  - data quality
+  - data integration
+  - customer identity
+  - churn prediction
+  - AutoML
+references:
+  - type: dataset
+    title: "Online Retail II"
+    authors:
+      - family-names: Chen
+        given-names: Daqing
+    year: 2012
+    publisher:
+      name: "UCI Machine Learning Repository"
+    doi: "10.24432/C5CG6D"
