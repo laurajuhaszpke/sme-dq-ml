@@ -1,7 +1,7 @@
 # sme-dq-ml: SME data-integration defects and churn prediction
 
 [![tests](https://github.com/laurajuhaszpke/sme-dq-ml/actions/workflows/tests.yml/badge.svg)](https://github.com/laurajuhaszpke/sme-dq-ml/actions/workflows/tests.yml)
-[![DOI](https://zenodo.org/badge/DOI/ZENODO_DOI.svg)](https://doi.org/ZENODO_DOI)
+[![DOI](https://zenodo.org/badge/1466546519.svg)](https://doi.org/10.5281/zenodo.24437173)
 
 Code for the experiment in:
 
@@ -9,7 +9,7 @@ Code for the experiment in:
 > A Controlled Study with SME-Motivated Data Defects.* (manuscript under review)
 
 The results of the full run (raw evaluations, test-set predictions, all tables and figures) are
-archived separately on Zenodo: https://doi.org/RESULTS_DOI
+archived separately on Zenodo: https://doi.org/10.5281/zenodo.24437499
 
 The study measures how data defects that arise when an SME integrates several source systems
 (webshop, point of sale, ERP, spreadsheets) affect a model that predicts 90-day purchase

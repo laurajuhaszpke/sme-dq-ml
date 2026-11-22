@@ -12,6 +12,7 @@ authors:
     given-names: Szabolcs
     affiliation: "Department of IT Systems and Networks, Faculty of Informatics, University of Debrecen"
 repository-code: "https://github.com/laurajuhaszpke/sme-dq-ml"
+doi: https://doi.org/10.5281/zenodo.24437173
 keywords:
   - SME
   - data quality
