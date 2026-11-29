@@ -1,0 +1,11 @@
+# Exact versions of the final run (the versions of the version 2.1 run). Install with:
+#   pip install -r requirements-lock.txt
+numpy==2.5.4
+pandas==3.1.1
+scipy==1.18.1
+scikit-learn==1.9.1
+lightgbm==4.7.0
+flaml[automl]==2.8.0
+matplotlib>=3.7
+openpyxl>=3.1
+pytest>=7.0

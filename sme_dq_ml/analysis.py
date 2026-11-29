@@ -48,12 +48,16 @@ def holm(pvals):
     return out
 
 
-def corrected_t(d, n_folds: int) -> dict:
-    """Nadeau-Bengio corrected resampled t-test for paired differences d (one per seed x fold)."""
+def corrected_t(d, n_folds: int, ratio: float = None) -> dict:
+    """Nadeau-Bengio corrected resampled t-test for paired differences d (one per seed x fold).
+
+    `ratio` is n_test / n_train; by default 1 / (n_folds - 1). Since version 2.1 the sample-size
+    condition (D5) passes its actual, smaller training size, which widens its intervals."""
     d = np.asarray(d, dtype=float)
     J = len(d)
     mean = d.mean()
-    var = d.var(ddof=1) * (1 / J + 1 / (n_folds - 1)) if J > 1 else np.nan
+    ratio = 1 / (n_folds - 1) if ratio is None else ratio
+    var = d.var(ddof=1) * (1 / J + ratio) if J > 1 else np.nan
     se = np.sqrt(var)
     df = J - 1
     if not np.isfinite(se) or se == 0:
@@ -133,10 +137,18 @@ def pretty_summary(summary: pd.DataFrame) -> pd.DataFrame:
         columns=[c for c in cols if c in s.model.unique()])
 
 
-def _contrast_row(a, b, n_folds):
+def d5_ratio(res: pd.DataFrame, g: pd.DataFrame, n_folds: int):
+    """n_test / n_train for a sample-size (D5) condition: test fold size over the subsampled training size."""
+    if g["defect"].iloc[0] != "sample_size" or "n_train" not in g:
+        return None
+    full = res.loc[res.defect == "clean", "n_train"].mean()
+    return (full / (n_folds - 1)) / g["n_train"].mean()
+
+
+def _contrast_row(a, b, n_folds, ratio=None):
     """a - b, paired by (seed, fold, model)."""
     b = b.loc[a.index]
-    ct = corrected_t(a.values - b.values, n_folds)
+    ct = corrected_t(a.values - b.values, n_folds, ratio)
     pw, rw = wilcoxon_r(a.values, b.values)
     return ct, pw, rw
 
@@ -215,7 +227,7 @@ def reference_tests(res: pd.DataFrame, cfg: Config) -> pd.DataFrame:
     for (defect, level, pipe, model), g in sel.groupby(["defect", "level", "pipeline", "model"]):
         a = g.set_index(PAIR_KEY)["roc_auc"]
         c = clean.loc[a.index]
-        ct, pw, r = _contrast_row(c, a, cfg.n_folds)
+        ct, pw, r = _contrast_row(c, a, cfg.n_folds, d5_ratio(res, g, cfg.n_folds))
         rows.append({"defect": defect, "level": level, "model": model, "AUC_clean": c.mean(), "AUC_cond": a.mean(),
                      "drop": ct["mean"], "ci95_lo": ct["ci95_lo"], "ci95_hi": ct["ci95_hi"],
                      "ci90_lo": ct["ci90_lo"], "ci90_hi": ct["ci90_hi"],
@@ -403,7 +415,8 @@ def business_table(res: pd.DataFrame, cfg: Config) -> pd.DataFrame:
             if m not in s.index.get_level_values("model"):
                 continue
             a = s.xs(m, level="model", drop_level=False)
-            ct = corrected_t((a - clean.loc[a.index]).values * 100, cfg.n_folds)
+            g = res[(res.defect == d) & (res.level == round(l, 2)) & (res.pipeline == p) & (res.model == m)]
+            ct = corrected_t((a - clean.loc[a.index]).values * 100, cfg.n_folds, d5_ratio(res, g, cfg.n_folds))
             br = base.loc[a.index].mean() * 100 if base is not None else np.nan
             rows.append({"condition": f"{d} {l:g} {p}", "model": m, "precision_top20_%": a.mean() * 100,
                          "base_rate_%": br, "lift": a.mean() * 100 / br if br else np.nan,
@@ -421,7 +434,8 @@ def calibration_table(res: pd.DataFrame, cfg: Config) -> pd.DataFrame:
             if m not in s.index.get_level_values("model"):
                 continue
             a = s.xs(m, level="model", drop_level=False)
-            ct = corrected_t((a - clean.loc[a.index]).values, cfg.n_folds)
+            g = res[(res.defect == d) & (res.level == round(l, 2)) & (res.pipeline == p) & (res.model == m)]
+            ct = corrected_t((a - clean.loc[a.index]).values, cfg.n_folds, d5_ratio(res, g, cfg.n_folds))
             rows.append({"condition": f"{d} {l:g} {p}", "model": m, "brier": a.mean(),
                          "change_vs_clean": ct["mean"], "ci95_lo": ct["ci95_lo"], "ci95_hi": ct["ci95_hi"]})
     return pd.DataFrame(rows)
@@ -451,4 +465,4 @@ def permutation_importances(task: Task, cfg: Config, seed: int = 0) -> pd.DataFr
     X_clean = build_features(task.obs_clean, task.customers, task.cutoff)
     messy = make_condition(task, cfg, "combined", cfg.combined_level, "raw", np.random.default_rng(0))
     X_messy = build_features(messy, task.customers, task.cutoff)
-    return pd.DataFrame({"Clean": imp(X_clean), "Messy SME (raw)": imp(X_messy)}).sort_values("Clean")
+    return pd.DataFrame({"Clean": imp(X_clean), "Combined defects (raw)": imp(X_messy)}).sort_values("Clean")

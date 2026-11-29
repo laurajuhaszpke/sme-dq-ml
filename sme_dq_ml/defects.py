@@ -290,6 +290,14 @@ def make_lines(lines: pd.DataFrame, master: set, cfg: Config, defect: str, level
         t = inject_format_date(t, level, rng)
     if pipeline == "injected":          # defect only, before any handling (used by the diagnostics)
         return t
+    return handle_lines(t, master, cfg, defect, pipeline, fit)
+
+
+def handle_lines(t: pd.DataFrame, master: set, cfg: Config, defect: str, pipeline: str, fit=None) -> pd.DataFrame:
+    """Raw handling (exact-key integration) or repair of lines into which `defect` was injected.
+
+    Separated from the injection in version 2.1 so that the temporal design can repair each training
+    snapshot with statistics from that snapshot only (availability-correct snapshots)."""
     keyed = defect in ("fragmentation", "frag_sens", "combined")
     if pipeline in ("repaired", "repaired_ind"):
         f = None if pipeline == "repaired" else fit(t)
@@ -311,7 +319,6 @@ def make_lines(lines: pd.DataFrame, master: set, cfg: Config, defect: str, level
     elif keyed:
         t = integrate_naive(t, master)
     return t
-
 
 def make_condition(task: Task, cfg: Config, defect: str, level: float, pipeline: str, rng,
                    variant: str = None, fit_customers: set = None) -> pd.DataFrame:

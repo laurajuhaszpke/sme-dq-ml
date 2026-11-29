@@ -132,9 +132,9 @@ def fig_reference_conditions(summary: pd.DataFrame, cfg: Config, n_customers: in
 def fig_combined(summary: pd.DataFrame, cfg: Config, fig_dir: str):
     summary = _main(summary)
     comb = summary[summary.defect.isin(["clean", "combined"]) & summary.model.isin(FIXED_MODELS + [AUTOML])]
-    comb = comb.assign(cond=np.where(comb.defect == "clean", "Clean (centralized)",
-                                     np.where(comb.pipeline == "raw", "Messy SME (raw)", "Messy SME (repaired)")))
-    order = ["Clean (centralized)", "Messy SME (raw)", "Messy SME (repaired)"]
+    comb = comb.assign(cond=np.where(comb.defect == "clean", "Clean data",
+                                     np.where(comb.pipeline == "raw", "Combined defects, raw", "Combined defects, repaired")))
+    order = ["Clean data", "Combined defects, raw", "Combined defects, repaired"]
     fig, ax = plt.subplots(figsize=(7, 3.8))
     for i, model in enumerate(FIXED_MODELS + [AUTOML]):      # dot plot: the y-axis is zoomed in
         vals = comb[comb.model == model].set_index("cond").reindex(order)
@@ -150,8 +150,9 @@ def fig_combined(summary: pd.DataFrame, cfg: Config, fig_dir: str):
 def fig_importance(imp: pd.DataFrame, fig_dir: str):
     fig, ax = plt.subplots(figsize=(6.5, 4.6))
     ys = np.arange(len(imp))
-    ax.barh(ys + 0.2, imp["Clean"], height=0.38, color="#2a78d6", label="Clean")
-    ax.barh(ys - 0.2, imp["Messy SME (raw)"], height=0.38, color="#eb6834", label="Messy SME (raw)")
+    ax.barh(ys + 0.2, imp["Clean"], height=0.38, color="#2a78d6", label="Clean data")
+    raw = imp["Combined defects (raw)"] if "Combined defects (raw)" in imp else imp["Messy SME (raw)"]
+    ax.barh(ys - 0.2, raw, height=0.38, color="#eb6834", label="Combined defects, D6 (raw)")
     ax.set_yticks(ys, imp.index); ax.set_xlabel("Permutation importance (drop in ROC-AUC)")
     ax.legend(frameon=False, loc="lower right")
     if SHOW_TITLES:
@@ -168,7 +169,7 @@ def fig_pipeline(cfg: Config, fig_dir: str, n_customers: int = 5224):
     steps = [
         ("1  Clean data", [f"Online Retail II, {n_customers:,} customers",
                            f"cutoff {cfg.cutoff_date}, {cfg.horizon_days}-day horizon",
-                           "churn labels always from clean data"]),
+                           "inactivity and spend labels from clean data"]),
         ("2  Defect injection", [f"D1–D4 (+ structured D2s, D3s)",
                                  f"severity p = {lv}; D6 combined p = {cfg.combined_level:g}",
                                  f"D5 sample {frac}%, D7 stale {stale} days"]),
@@ -177,16 +178,17 @@ def fig_pipeline(cfg: Config, fig_dir: str, n_customers: int = 5224):
                                 "price and date rules"]),
         ("4  Feature engineering", ["12 RFM-based features per customer",
                                     "computed from the observation period",
-                                    "(Table 1)"]),
+                                    "(Table 2)"]),
         ("5  Model training", ["logistic regression, random forest,",
                                "LightGBM, FLAML AutoML; prior and recency baselines",
-                               f"{len(cfg.seeds)} seeds × {cfg.n_folds}-fold stratified CV"]),
-        ("6  Paired evaluation", ["ROC-AUC, PR-AUC, Brier, precision@20%",
-                                  "same customers and folds in every condition",
-                                  "corrected t-test CIs + Holm (CV);",
-                                  "temporal hold-out, customer bootstrap"]),
+                               f"CV: {len(cfg.seeds)} seeds × {cfg.n_folds}-fold stratified",
+                               f"temporal: {len(cfg.train_cutoffs)} training cutoffs, {cfg.n_realizations} realizations"]),
+        ("6  Paired evaluation", ["ROC-AUC, average precision, Brier, prec.@20%;",
+                                  "spend: Spearman correlation",
+                                  "CV: corrected t-test CIs + Holm",
+                                  "temporal: customer × realization bootstrap"]),
     ]
-    W, H, GX, GY = 3.3, 1.55, 0.55, 0.95            # box size and gaps (inches = data units)
+    W, H, GX, GY = 3.3, 1.8, 0.55, 0.95            # box size and gaps (inches = data units)
     fig = plt.figure(figsize=(3 * W + 2 * GX + 0.2, 2 * H + GY + 0.55))
     ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(-0.1, 3 * W + 2 * GX + 0.1); ax.set_ylim(-0.1, 2 * H + GY + 0.45)
     ax.axis("off")
