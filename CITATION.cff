@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "sme-dq-ml: experiment code for 'The Predictive Value of Customer Data Consolidation'"
-version: 2.2.0
-date-released: 2026-11-29
+version: 2.2.1
+date-released: 2026-12-14
 license: MIT
 authors:
   - family-names: Juhász
@@ -12,7 +12,7 @@ authors:
     given-names: Szabolcs
     affiliation: "Department of IT Systems and Networks, Faculty of Informatics, University of Debrecen"
 repository-code: "https://github.com/laurajuhaszpke/sme-dq-ml"
-doi: https://doi.org/10.5281/zenodo.24437173
+doi: 10.5281/zenodo.24437173
 keywords:
   - SME
   - data quality

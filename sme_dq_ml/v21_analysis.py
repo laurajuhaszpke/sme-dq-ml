@@ -206,6 +206,25 @@ class Boot21:
                 "realization_min": D[:, 0].min(), "n_realizations": self.R}
 
 
+def assign_holm(out: pd.DataFrame) -> pd.DataFrame:
+    """Holm adjustment within each family."""
+    out = out.copy()
+    out["p_holm"] = np.nan
+    for fam, g in out.groupby("family"):
+        out.loc[g.index, "p_holm"] = holm(g["p"].values)
+    return out
+
+
+def refamily(out: pd.DataFrame) -> pd.DataFrame:
+    """Version 2.2.1 correction for result files written by 2.2.0: spend D5/D7 comparisons of random forest
+    and gradient boosting had been put into the inactivity D5/D7 family (their model names are shared
+    between the tasks). Moves them to the secondary family and recomputes the Holm-adjusted p-values."""
+    out = out.copy()
+    wrong = (out.family == "d5_d7") & (out.task == SPEND)
+    out.loc[wrong, "family"] = "secondary"
+    return assign_holm(out)
+
+
 def temporal_contrasts(bs: Boot21, conds: list, cfg, c21, test_cutoff: str) -> pd.DataFrame:
     clean = ("clean", 0.0, "clean")
     have = set(conds)
@@ -238,7 +257,10 @@ def temporal_contrasts(bs: Boot21, conds: list, cfg, c21, test_cutoff: str) -> p
                         is_prim = (d == "fragmentation" and l == lv) or d == "combined"
                         fam = prim if is_prim else "secondary"
                         if d in ("sample_size", "stale"):
-                            fam = "d5_d7" if cohort == "all" and model in CHURN_MODELS + [AUTOML] else "secondary"
+                            # D5/D7 family: inactivity task, all customers, the four models (as in the CV design);
+                            # the spend comparisons belong to the secondary family for every regression model.
+                            fam = ("d5_d7" if task == CHURN and cohort == "all" and model in CHURN_MODELS + [AUTOML]
+                                   else "secondary")
                         if model == GB_SCALED and d != "sample_size":
                             continue
                         add(task, model, budget, "drop", clean, c, cohort, fam)
@@ -252,11 +274,7 @@ def temporal_contrasts(bs: Boot21, conds: list, cfg, c21, test_cutoff: str) -> p
                 add(CHURN, AUTOML, cfg.automl_seconds, "AutoML - logistic regression (clean)", clean, clean, cohort,
                     model_b="Logistic Regression", budget_b=0)
     out = pd.DataFrame(rows)
-    if len(out):
-        out["p_holm"] = np.nan
-        for fam, g in out.groupby("family"):
-            out.loc[g.index, "p_holm"] = holm(g["p"].values)
-    return out
+    return assign_holm(out) if len(out) else out
 
 
 def multi_metric(res: pd.DataFrame) -> pd.DataFrame:

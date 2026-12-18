@@ -14,3 +14,5 @@ results_*/
 *.xlsx
 .DS_Store
 .idea/
+# local run notes (machine-specific paths)
+RUN_FINAL.md

@@ -2,4 +2,4 @@
 
 Experiment code accompanying the article by Juhász and Szilágyi (in preparation).
 """
-__version__ = "2.2.0"
+__version__ = "2.2.1"

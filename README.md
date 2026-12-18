@@ -16,7 +16,7 @@ The study measures how data defects that arise when an SME integrates several so
 affect two customer-analytics tasks (90-day purchase inactivity and 90-day spend), and how much of
 the loss simple rule-based repairs recover. Defects are injected one at a time, at several
 severities, into a real SME transaction dataset. All results of the article come from one run of
-`python run_all.py` (version 2.2.0; see [RUN_FINAL.md](RUN_FINAL.md)). Two designs are run:
+`python run_all.py` (version 2.2.0; see *Final full run* below). Two designs are run:
 
 - **Cross-validation (cv):** repeated stratified 5-fold cross-validation at one cutoff
   (2011-09-01), 5 seeds; every condition uses the same folds, so all comparisons are paired.
@@ -142,7 +142,18 @@ type is recorded for every evaluation.
 `python run_all.py` runs every experiment of the article in one resumable command (cross-validation design,
 control experiments, availability-correct temporal design with D1-D7 and both tasks, 60-day horizon, AutoML budgets,
 additional test cutoffs), keeps Windows awake, records the active running time of every stage and checks the results
-for completeness. Step-by-step instructions: [RUN_FINAL.md](RUN_FINAL.md).
+for completeness.
+
+```bash
+pip install -r requirements-lock.txt   # exact library versions of the final run
+python run_all.py --quick              # functional test with a small configuration
+python run_all.py                      # full run; results in results_final/
+python run_all.py --only temporal      # resume or rerun selected stages
+```
+
+For a run of several hours, keep the computer plugged in and prevent sleep in the operating system's power
+settings as well; the script blocks sleep only on Windows. The active running time of each stage is written to
+`timing.csv` and `timing_summary.csv`, and the completeness check to `verify_report.txt`.
 
 ## Version 2.1 experiments
 
@@ -187,6 +198,7 @@ Results go to `results_v21/cv21`, `results_v21/temporal` and `results_v21/cutoff
 
 ## Changes
 
+- 2.2.1: analysis-only corrections after peer review, no model is rerun: the D5/D7 Holm family of the temporal design now holds only the inactivity comparisons (the spend D5/D7 comparisons of random forest and gradient boosting had been placed in it because the model names are shared between the tasks); `fix_families.py` applies the correction to a 2.2.0 results folder (adjusted p-values only). New `positive_spend.py`: spend ranking among customers with positive future spend, from the saved temporal predictions. `build_supplementary.py` builds the Supplementary Materials (F1 added; Friedman p-values removed).
 - 2.2.0: `run_all.py` (single final run with timing, sleep prevention and verification); the availability-correct
   temporal design now also covers D5, D7, the 60-day horizon and the longer AutoML budgets, so the version 2 temporal
   design is no longer needed; the version 2 leakage comparison no longer rebuilds features (faster);
